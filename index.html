@@ -13,12 +13,46 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
 @media(prefers-color-scheme:dark){html,body{background:#12161b;color:#e8edf2}}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0}
 #start{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;color:#5b6773}
-#start img{width:96px;height:96px;border-radius:22px}
+#start{position:fixed;inset:0;z-index:2;background:inherit;transition:opacity .45s}
+#start.koniec{opacity:0;pointer-events:none}
+#tarcza{position:relative;width:150px;height:150px}
+#lg{width:150px;height:150px;color:#1d2733;animation:krec .55s linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+@media(prefers-color-scheme:dark){#lg{color:#e8edf2}}
+@keyframes krec{to{transform:rotate(360deg)}}
+#iskry{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#msg{position:relative;margin-top:22px;font-weight:600;letter-spacing:.02em}
 </style>
 </head>
 <body>
-<div id="start"><img src="ikona-192.png" alt=""><div id="msg">Ładowanie ofert…</div></div>
+<div id="start"><canvas id="iskry"></canvas><div id="tarcza"><svg id="lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 481"><path fill="currentColor" fill-rule="evenodd" d="M219 0l-23 3l-25 6l-23 8l-25 12l-18 11l-21 16l-27 27l-14 18l-15 24l-10 21l-9 25l-5 20l-4 28l0 43l4 28l5 20l9 24l10 22l24 36l31 32l15 12l25 16l23 11l25 9l25 6l23 3l42 0l23-3l24-6l24-8l22-11l36-24l33-31l14-18l15-24l10-22l9-24l5-20l4-28l0-43l-4-28l-5-20l-9-25l-10-21l-24-36l-32-33l-22-16l-18-11l-24-12l-24-8l-24-6l-23-3zM214 373l15 17l-25 22l-17-17zM271 352l11 14l-22 22l-12-14zM246 321l12 15l-23 22l-12-15zM308 316l11 15l-23 22l-11-15zM282 286l12 14l-23 22l-11-14zM122 229l8 31l-18 3l-8-31zM161 222l8 31l-18 3l-8-30zM110 179l8 31l-18 4l-8-32zM149 172l8 32l-18 3l-9-31zM309 167l30 9l-7 18l-30-9zM370 165l32 11l-6 22l-33-11zM260 153l30 9l-6 18l-31-10zM423 135l15 32l6 19l5 25l2 35l-2 24l-5 24l-10 30l-11 22l-13 20l-30 32l-36 26l-24 12l-22 8l-36 7l-43 0l-37-7l-38-15l-33-21l-28-26l-26-36l-11-22l-10-30l-5-24l-2-24l1-27l4-25l8-27l13-28l4 9l31 135l-2 3l-24 4l74 69l83 83l10 8l118-111l13 15l5 4l31-136l23-88zM322 130l31 9l-7 17l-30-8zM274 116l30 8l-6 18l-31-8zM122 116l6 33l-22 6l-7-33zM376 238l-114-13l21 27l-121 106l69-90l-1-2l-33 4l-27-136l-3-19l44 104l13-33zM65 122l18-23l16-16l23-18l18-11l24-11l30-9l24-4l28-1l24 2l28 6l22 8l26 13l28 19l23 22l24 33l-7 0l-146-45l-2-3l8-23l-116 36z"/></svg></div><div id="msg">Ładowanie ofert…</div></div>
 <script>
+// ---- animacja ladowania: logo kreci sie jak tarcza szlifierki, lecą iskry
+(function(){
+  const cv=document.getElementById("iskry"),cx=cv.getContext("2d"),T=document.getElementById("tarcza");
+  const ciemny=matchMedia("(prefers-color-scheme:dark)").matches;let W,H,dpr,I=[],dziala=true;
+  function wym(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  wym();addEventListener("resize",wym);
+  function klatka(){
+    if(!dziala)return;
+    const r=T.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2,R=r.width*0.47;
+    // punkt styku tarczy z "materialem" - dol tarczy; obrot zgodny z ruchem wskazowek, wiec iskry leca w lewo
+    for(let n=0;n<9;n++){const a=Math.PI/2+(Math.random()-.5)*0.5,v=6+Math.random()*9,kier=Math.PI+(Math.random()-.35)*0.9;
+      I.push({x:sx+Math.cos(a)*R,y:sy+Math.sin(a)*R,vx:Math.cos(kier)*v,vy:Math.sin(kier)*v-1.5,z:1,c:Math.random()})}
+    cx.clearRect(0,0,W,H);cx.globalCompositeOperation=ciemny?"lighter":"source-over";cx.lineCap="round";
+    // "material" - stalowy pret pod tarcza
+    cx.fillStyle=ciemny?"#3a4552":"#8f9aa6";cx.fillRect(sx-R*0.2,sy+R+1,W,5);
+    for(const p of I){p.x+=p.vx;p.y+=p.vy;p.vy+=0.32;p.vx*=0.985;p.z-=0.018+p.c*0.012;
+      const h=2+30*p.z*p.z*p.z,l=ciemny?48+30*p.z*p.z:40+22*p.z*p.z;
+      cx.strokeStyle=`hsla(${h},100%,${l}%,${Math.max(p.z,0)})`;cx.lineWidth=1.2+1.3*p.z;
+      cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);cx.stroke()}
+    // zar w punkcie styku
+    const g=cx.createRadialGradient(sx,sy+R,0,sx,sy+R,22);g.addColorStop(0,"rgba(255,235,170,.95)");g.addColorStop(.35,"rgba(255,40,10,.6)");g.addColorStop(1,"rgba(255,0,0,0)");
+    cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy+R,22,0,7);cx.fill();
+    I=I.filter(p=>p.z>0&&p.y<H+20);requestAnimationFrame(klatka)}
+  requestAnimationFrame(klatka);
+  window.koniecLadowania=()=>{const s=document.getElementById("start");if(!s)return;s.classList.add("koniec");setTimeout(()=>{dziala=false;s.remove()},500)};
+})();
+const START=Date.now();
 // Adres "zaplecza" (Google Apps Script na koncie Piotra) - dane czyta z Dysku Google.
 const API = "https://script.google.com/macros/s/AKfycbx5uB67SQYWh6LcaAXDGQXmnu7-EYtgwWQajjunAzcvaXeCLvKpc1ieJLv05UzQdFbe2Q/exec";
 const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -63,7 +97,7 @@ async function start(){
   f.id = "app";
   f.srcdoc = html.replace(/<head>/i, "<head>" + SHIM);
   document.body.appendChild(f);
-  f.onload = () => document.getElementById("start").remove();
+  f.onload = () => setTimeout(koniecLadowania, Math.max(0, 1600 - (Date.now() - START)));   // animacja widoczna min. 1,6 s
 }
 start();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
