@@ -1,0 +1,16 @@
+{
+  "name": "Oferty – Fundacja Spacja",
+  "short_name": "Oferty Spacja",
+  "description": "Przetargi, granty i oferty pracy dla Fundacji Spacja i Piotra – z odpowiadaniem na oferty.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1f5f8b",
+  "icons": [
+    {"src": "ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
