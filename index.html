@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
     const r=T.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2,R=r.width*0.47;
     // punkt styku tarczy z "materialem" - dol tarczy; obrot zgodny z ruchem wskazowek, wiec iskry leca w lewo
     // tarcza rozpedza sie od zera do pelnych obrotow (ok. 1,5 s)
-    const teraz=performance.now(),sz=Math.min(1,(teraz-t0)/2000),v=650*sz*sz,dl=Math.min(1,(teraz-t0)/3200);
+    const teraz=performance.now(),sz=Math.min(1,(teraz-t0)/1600),v=650*sz*sz,dl=Math.min(1,(teraz-t0)/2500);
     if(!fin){kat+=v*(teraz-tp)/1000;LG.style.transform=`rotate(${kat}deg)`}tp=teraz;
     // iskry niesione po luku tarczy az na gore (tam gdzie potem pojawi sie kruk) - im dluzej, tym wiecej
     if(!fin)for(let n=0;n<Math.round(7*dl*dl);n++)I.push({luk:1,a:Math.PI/2+(Math.random()-.5)*.3,r:R+3+Math.random()*8,w:.05+.05*sz+Math.random()*.03,z:1,c:Math.random()});
@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
       I.push({x:sx+Math.cos(a)*R,y:sy+Math.sin(a)*R,vx:Math.cos(kier)*v,vy:Math.sin(kier)*v-1.5,z:1,c:Math.random()})}
     cx.clearRect(0,0,W,H);cx.globalCompositeOperation=ciemny?"lighter":"source-over";cx.lineCap="round";
     // "material" - stalowy pret pod tarcza
-    const tf=fin?Math.min(1,(performance.now()-fin.t0)/1500):0;
+    const tf=fin?Math.min(1,(performance.now()-fin.t0)/1350):0;
     if(!fin){cx.fillStyle=ciemny?"#3a4552":"#8f9aa6";cx.fillRect(sx-R*0.2,sy+R+1,W,5)}
     for(const p of I){
       if(p.cel){const e=1-Math.pow(1-tf,3);p.x=p.x0+(p.cel[0]-p.x0)*e;p.y=p.y0+(p.cel[1]-p.y0)*e;p.vx=(p.cel[0]-p.x)*.06;p.vy=(p.cel[1]-p.y)*.06;p.z=tf<1?1:Math.max(0,p.z-.05);
@@ -85,13 +85,13 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
     fin={t0:performance.now()};
     const lg=LG;
     // plynne przejscie: tarcza wytraca obroty i rosnie do rozmiaru wiru, wir wkreca sie z rozmiaru tarczy - oba w tym samym srodku
-    const S0=r.width*.96/(FW*.75),S1=1/S0,E="cubic-bezier(.25,.1,.25,1)",D=1600;
+    const S0=r.width*.96/(FW*.75),S1=1/S0,E="cubic-bezier(.25,.1,.25,1)",D=1450;
     ir.style.transformOrigin=`${OX*100}% ${OY*100}%`;
     lg.animate([{transform:`rotate(${kat}deg) scale(1)`,opacity:1},{transform:`rotate(${kat+220}deg) scale(${S1*.85})`,opacity:.6,offset:.55},{transform:`rotate(${kat+260}deg) scale(${S1})`,opacity:0}],{duration:D,easing:E,fill:"forwards"});
     ir.animate([{transform:`rotate(-260deg) scale(${S0})`,opacity:0},{transform:`rotate(-40deg) scale(${S0*1.4+.3})`,opacity:.55,offset:.55},{transform:"rotate(0) scale(1)",opacity:1}],{duration:D,easing:E,fill:"forwards"});
     document.getElementById("msg").animate([{opacity:1},{opacity:0}],{duration:600,fill:"forwards"});
-    setTimeout(()=>ip.animate([{opacity:0},{opacity:1}],{duration:700,easing:"ease-in-out",fill:"forwards"}),1250);
-    setTimeout(zamknij,3300)};
+    setTimeout(()=>ip.animate([{opacity:0},{opacity:1}],{duration:600,easing:"ease-in-out",fill:"forwards"}),1100);
+    setTimeout(zamknij,3000)};
 })();
 const START=Date.now();
 // Adres "zaplecza" (Google Apps Script na koncie Piotra) - dane czyta z Dysku Google.
@@ -138,7 +138,7 @@ async function start(){
   f.id = "app";
   f.srcdoc = html.replace(/<head>/i, "<head>" + SHIM);
   document.body.appendChild(f);
-  f.onload = () => setTimeout(() => koniecLadowania(html), Math.max(0, 3000 - (Date.now() - START)));   // animacja widoczna min. 1,6 s
+  f.onload = () => setTimeout(() => koniecLadowania(html), Math.max(0, 2300 - (Date.now() - START)));   // animacja widoczna min. 1,6 s
 }
 start();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
