@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
 #start{position:fixed;inset:0;z-index:2;background:inherit;transition:opacity .45s}
 #start.koniec{opacity:0;pointer-events:none}
 #tarcza{position:relative;width:150px;height:150px}
-#lg{width:150px;height:150px;color:#1d2733;animation:krec .55s linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+#lg{width:150px;height:150px;color:#1d2733;will-change:transform;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 @media(prefers-color-scheme:dark){#lg{color:#e8edf2}}
 @keyframes krec{to{transform:rotate(360deg)}}
 #iskry{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -31,14 +31,17 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
 // ---- animacja ladowania: logo kreci sie jak tarcza szlifierki, lecą iskry
 (function(){
   const cv=document.getElementById("iskry"),cx=cv.getContext("2d"),T=document.getElementById("tarcza");
-  const ciemny=matchMedia("(prefers-color-scheme:dark)").matches;let W,H,dpr,I=[],dziala=true,fin=null;
+  const ciemny=matchMedia("(prefers-color-scheme:dark)").matches;let W,H,dpr,I=[],dziala=true,fin=null,kat=0,tp=performance.now();const t0=tp,LG=document.getElementById("lg");
   function wym(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
   wym();addEventListener("resize",wym);
   function klatka(){
     if(!dziala)return;
     const r=T.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2,R=r.width*0.47;
     // punkt styku tarczy z "materialem" - dol tarczy; obrot zgodny z ruchem wskazowek, wiec iskry leca w lewo
-    if(!fin)for(let n=0;n<9;n++){const a=Math.PI/2+(Math.random()-.5)*0.5,v=6+Math.random()*9,kier=Math.PI+(Math.random()-.35)*0.9;
+    // tarcza rozpedza sie od zera do pelnych obrotow (ok. 1,5 s)
+    const teraz=performance.now(),sz=Math.min(1,(teraz-t0)/1500),v=650*sz*sz;
+    if(!fin){kat+=v*(teraz-tp)/1000;LG.style.transform=`rotate(${kat}deg)`}tp=teraz;
+    if(!fin)for(let n=0;n<Math.round(9*sz*sz*sz);n++){const a=Math.PI/2+(Math.random()-.5)*0.5,v=6+Math.random()*9,kier=Math.PI+(Math.random()-.35)*0.9;
       I.push({x:sx+Math.cos(a)*R,y:sy+Math.sin(a)*R,vx:Math.cos(kier)*v,vy:Math.sin(kier)*v-1.5,z:1,c:Math.random()})}
     cx.clearRect(0,0,W,H);cx.globalCompositeOperation=ciemny?"lighter":"source-over";cx.lineCap="round";
     // "material" - stalowy pret pod tarcza
@@ -53,7 +56,7 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
       cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);cx.stroke()}
     // zar w punkcie styku
     if(!fin){const g=cx.createRadialGradient(sx,sy+R,0,sx,sy+R,22);g.addColorStop(0,"rgba(255,235,170,.95)");g.addColorStop(.35,"rgba(255,40,10,.6)");g.addColorStop(1,"rgba(255,0,0,0)");
-    cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy+R,22,0,7);cx.fill()}
+    cx.globalAlpha=sz*sz;cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy+R,22,0,7);cx.fill();cx.globalAlpha=1}
     I=I.filter(p=>p.cel?p.z>0:p.z>0&&p.y<H+20);requestAnimationFrame(klatka)}
   requestAnimationFrame(klatka);
   const zamknij=()=>{const s=document.getElementById("start");if(!s)return;s.classList.add("koniec");setTimeout(()=>{dziala=false;s.remove()},500)};
@@ -74,8 +77,7 @@ html,body{margin:0;height:100%;background:#f4f6f9;font-family:system-ui,-apple-s
     const zywe=I.filter(p=>p.z>0.05);while(zywe.length<Math.min(C.length,700)){const a=Math.random()*6.3;zywe.push({x:sx+Math.cos(a)*30,y:sy+r.height*.47+Math.sin(a)*12,z:1,c:0})}
     I=zywe.slice(0,C.length).map((p,i)=>({...p,x0:p.x,y0:p.y,cel:C[i],z:1}));
     fin={t0:performance.now()};
-    const lg=document.getElementById("lg"),kat=(()=>{const m=new DOMMatrix(getComputedStyle(lg).transform);return Math.atan2(m.b,m.a)*180/Math.PI})();
-    lg.style.animation="none";
+    const lg=LG;
     lg.animate([{transform:`rotate(${kat}deg) scale(1)`,opacity:1},{transform:`rotate(${kat+300}deg) scale(1.9)`,opacity:0}],{duration:950,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     ir.animate([{transform:"rotate(-160deg) scale(.35)",opacity:0},{transform:"rotate(0) scale(1)",opacity:1}],{duration:950,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     document.getElementById("msg").animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"});
